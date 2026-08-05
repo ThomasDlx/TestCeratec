@@ -1,0 +1,33 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type Mutation {
+  requestRandomMission: WarehouseState!
+}
+
+type Position {
+  x: Int!
+  y: Int!
+}
+
+type Query {
+  warehouseState: WarehouseState!
+}
+
+type WarehouseState {
+  amrPosition: Position!
+  battery: Int!
+  grid: [Int!]!
+  holdingPallet: Boolean!
+  status: WarehouseStatus!
+  targetPosition: Position
+}
+
+enum WarehouseStatus {
+  CHARGING
+  DELIVERING
+  ERROR
+  IDLE
+  MOVING
+}
