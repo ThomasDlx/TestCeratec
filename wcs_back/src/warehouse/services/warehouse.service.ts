@@ -223,5 +223,108 @@ export class WarehouseService {
     // You have access to: this.amrPos, this.targetPos, this.grid
     // You can use the helper: this.isWalkable(x, y)
     // --------------------------------------------------------
+
+    if (this.battery === 0) {
+      return;
+    }
+
+    if (this.battery <= 15 && !isAtCharger) {
+      this.targetPos = { x: 0, y: 0 };
+    }
+
+    const cell = this.grid[this.amrPos.y][this.amrPos.x];
+
+    if (this.targetPos && this.amrPos.x === this.targetPos.x && this.amrPos.y === this.targetPos.y) {
+      if (cell === CellType.RACK_FULL && !this.holdingPallet) {
+        this.holdingPallet = true;
+        this.grid[this.amrPos.y][this.amrPos.x] = CellType.RACK_EMPTY;
+        this.targetPos = { x: 9, y: 9 };
+        return;
+      } else if (cell === CellType.OUTPUT && this.holdingPallet) {
+        this.holdingPallet = false; 
+        this.startMission();
+        return;
+      } else if (cell === CellType.CHARGER) {
+        if (this.battery >= 99) {
+          if (this.holdingPallet) {
+            this.targetPos = { x: 9, y: 9 };
+          } else {
+            this.startMission();
+          }
+        }
+        return;
+      }
+    }
+
+    var leftCell = this.grid[this.amrPos.y][this.amrPos.x - 1];
+    var rightCell = this.grid[this.amrPos.y][this.amrPos.x + 1];    
+    if ((leftCell === CellType.WALL || (leftCell === CellType.RACK_FULL && this.holdingPallet)) && (this.targetPos.x < this.amrPos.x)) {
+      var leftUpCellExists = this.amrPos.y - 1 >= 0;
+      var leftDownCellExists = this.amrPos.y + 1 < this.gridSize;
+      if (leftUpCellExists && leftDownCellExists) {
+        var leftUpCell = this.grid[this.amrPos.y - 1][this.amrPos.x - 1];
+        var leftDownCell = this.grid[this.amrPos.y + 1][this.amrPos.x - 1];
+
+        if (leftUpCell === CellType.EMPTY) {
+          this.amrPos.y -= 1;
+          return;
+        } else if (leftDownCell === CellType.EMPTY) {
+          this.amrPos.y += 1;
+          return;
+        }
+      }
+      var isUpWalkable = this.isWalkable(this.amrPos.x, this.amrPos.y - 1);
+      var isDownWalkable = this.isWalkable(this.amrPos.x, this.amrPos.y + 1);
+
+      if (isUpWalkable) {
+          this.amrPos.y -= 1;
+          return;
+        }
+        else if (isDownWalkable) {
+          this.amrPos.y += 1;
+          return;
+        }
+      }
+
+
+    if ((rightCell === CellType.WALL || (rightCell === CellType.RACK_FULL && this.holdingPallet)) && (this.targetPos.x > this.amrPos.x)) {
+      var rightUpCellExists = this.amrPos.y - 1 >= 0;
+      var rightDownCellExists = this.amrPos.y + 1 < this.gridSize;
+      if (rightUpCellExists && rightDownCellExists) {
+        var rightUpCell = this.grid[this.amrPos.y - 1][this.amrPos.x + 1];
+        var rightDownCell = this.grid[this.amrPos.y + 1][this.amrPos.x + 1];
+        
+        if (rightDownCell === CellType.EMPTY) {
+          this.amrPos.y += 1;
+          return;
+        } else if (rightUpCell === CellType.EMPTY) {
+          this.amrPos.y -= 1;
+          return;
+        }
+      }
+      
+      var isUpWalkable = this.isWalkable(this.amrPos.x, this.amrPos.y - 1);
+      var isDownWalkable = this.isWalkable(this.amrPos.x, this.amrPos.y + 1);
+
+      if (isUpWalkable) {
+        this.amrPos.y -= 1;
+        return;
+      } else if (isDownWalkable) {
+        this.amrPos.y += 1;
+        return;
+      }
+    }
+   
+    // on se deplace vers la target en privilegiant l'axe X
+    if (this.targetPos.x > this.amrPos.x && this.isWalkable(this.amrPos.x + 1, this.amrPos.y)) {
+      this.amrPos.x += 1;
+    } else if (this.targetPos.x < this.amrPos.x && this.isWalkable(this.amrPos.x - 1, this.amrPos.y)) {
+      this.amrPos.x -= 1;
+    } else if (this.targetPos.y > this.amrPos.y && this.isWalkable(this.amrPos.x, this.amrPos.y + 1)) {
+      this.amrPos.y += 1;
+    } else if (this.targetPos.y < this.amrPos.y && this.isWalkable(this.amrPos.x, this.amrPos.y - 1)) {
+      this.amrPos.y -= 1;
+    }
+
   }
 }
